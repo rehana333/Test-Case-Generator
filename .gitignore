@@ -1,0 +1,23 @@
+# Virtual environments
+venv/
+.env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# NLP models (downloaded separately)
+*.tar.gz
+*.whl
+*.zip
+.spacy/
+en_core_web_sm/
+
+# Output files
+outputs/
+
+# OS files
+.DS_Store
+Thumbs.db

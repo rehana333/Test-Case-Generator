@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Case Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 30px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        
+        .requirements-input {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        .requirements-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .options {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .format-selector {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .format-option {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .format-option.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .results h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .test-case {
+            background: white;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .test-case-id {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .test-case-type {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .positive { background: #d4edda; color: #155724; }
+        .negative { background: #f8d7da; color: #721c24; }
+        .boundary { background: #fff3cd; color: #856404; }
+        .edge_cases { background: #e2e3e5; color: #383d41; }
+        
+        .test-steps {
+            margin: 15px 0;
+        }
+        
+        .test-steps ul {
+            padding-left: 20px;
+        }
+        
+        .test-steps li {
+            margin-bottom: 5px;
+        }
+        
+        .expected-result {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Test Case Generator</h1>
+            <p>Transform your requirements into comprehensive test cases automatically</p>
+        </div>
+        
+        <div class="main-content">
+            <form id="testForm">
+                <div class="form-group">
+                    <label for="requirements">Requirements (Plain English):</label>
+                    <textarea 
+                        id="requirements" 
+                        class="requirements-input" 
+                        placeholder="Enter your requirements here... 
+
+Example:
+- User should be able to login with valid credentials
+- Admin can create new products in the catalog
+- Customer should be able to search for products by name
+- System should validate email format during registration"
+                        required></textarea>
+                </div>
+                
+                <div class="options">
+                    <label>Output Format:</label>
+                    <div class="format-selector">
+                        <div class="format-option active" data-format="json">View Online</div>
+                        <div class="format-option" data-format="file">Download File</div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="generate-btn">
+                    <span>✨ Generate Test Cases</span>
+                </button>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating test cases...</p>
+            </div>
+            
+            <div class="error" id="error"></div>
+            
+            <div class="results" id="results">
+                <h3>Generated Test Cases</h3>
+                <div id="testCasesContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Format selector functionality
+        document.querySelectorAll('.format-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.format-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Form submission
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const requirements = document.getElementById('requirements').value;
+            const format = document.querySelector('.format-option.active').dataset.format;
+            
+            if (!requirements.trim()) {
+                showError('Please enter some requirements');
+                return;
+            }
+            
+            showLoading(true);
+            hideError();
+            hideResults();
+            
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        requirements: requirements,
+                        format: format
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    displayResults(data);
+                    if (data.download_url) {
+                        // Fixed download functionality - same as simple version
+                        window.open(data.download_url, '_blank');
+                    }
+                } else {
+                    showError(data.error || 'Failed to generate test cases');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function hideResults() {
+            document.getElementById('results').style.display = 'none';
+        }
+        
+        function displayResults(data) {
+            const container = document.getElementById('testCasesContainer');
+            const resultsDiv = document.getElementById('results');
+            
+            container.innerHTML = '';
+            
+            // Validate data structure
+            if (!data.test_cases || !data.test_cases.test_cases) {
+                showError('Invalid data structure received from server');
+                return;
+            }
+            
+            const testCases = data.test_cases.test_cases;
+            const totalCases = data.test_cases.total_test_cases;
+            const totalReqs = data.test_cases.total_requirements;
+            
+            // Summary
+            const summary = document.createElement('div');
+            summary.innerHTML = `
+                <p><strong>Generated ${totalCases} test cases</strong> from ${totalReqs} requirements</p>
+                ${data.download_url ? `<a href="${data.download_url}" class="download-btn" target="_blank">📥 Download JSON File</a>` : ''}
+            `;
+            container.appendChild(summary);
+            
+            // Test cases
+            if (testCases && testCases.length > 0) {
+                testCases.forEach(testCase => {
+                    const testCaseDiv = document.createElement('div');
+                    testCaseDiv.className = 'test-case';
+                    
+                    testCaseDiv.innerHTML = `
+                        <div class="test-case-header">
+                            <span class="test-case-id">${testCase.id || 'N/A'}</span>
+                            <span class="test-case-type ${testCase.type || 'unknown'}">${(testCase.type || 'unknown').replace('_', ' ')}</span>
+                        </div>
+                        <p><strong>Requirement:</strong> ${testCase.requirement || 'N/A'}</p>
+                        <p><strong>Description:</strong> ${testCase.description || 'N/A'}</p>
+                        <div class="test-steps">
+                            <strong>Steps:</strong>
+                            <ul>
+                                ${(testCase.steps || []).map(step => `<li>${step}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="expected-result">
+                            <strong>Expected Result:</strong> ${testCase.expected_result || 'N/A'}
+                        </div>
+                    `;
+                    
+                    container.appendChild(testCaseDiv);
+                });
+            } else {
+                container.innerHTML += '<p>No test cases generated.</p>';
+            }
+            
+            resultsDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html> 
